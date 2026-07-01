@@ -180,9 +180,6 @@ const storage = getStorage(firebaseApp);
 
   // ===================== 이미지 업로드 (Firebase Storage) =====================
   const pendingUploads = {};
-  function isUrl(v) {
-    return typeof v === "string" && /^https?:\/\//.test(v);
-  }
 
   function readImageFile(file, slotId) {
     if (!/^image\//.test(file.type)) return;
@@ -432,14 +429,6 @@ const storage = getStorage(firebaseApp);
           <button class="btn-plain topbar-spacer" onclick="App.logout()">나가기</button>
         </div>
         <div class="reg-body">
-          <div>
-            <div class="field-label">현장 사진 <span class="req">*</span></div>
-            ${imgSlotHTML("new:main", "photo-main-slot rounded-16", "📷 사진 촬영 / 드래그하여 첨부")}
-            <div class="photo-sub-grid">
-              ${imgSlotHTML("new:photo2", "photo-sub-slot rounded-12", "추가 +")}
-              ${imgSlotHTML("new:photo3", "photo-sub-slot rounded-12", "추가 +")}
-            </div>
-          </div>
           <label class="field-block">
             <div class="field-label">지적 내용 <span class="req">*</span></div>
             <textarea class="text-area" style="height:92px" placeholder="예) 좌현 발라스트 탱크 도장 박리 발생" oninput="App.onTitle(this.value)">${esc(f.title)}</textarea>
@@ -743,20 +732,8 @@ const storage = getStorage(firebaseApp);
         App.toast("지적 내용을 입력하세요");
         return;
       }
-      await Promise.all(
-        ["new:main", "new:photo2", "new:photo3"].map((k) => pendingUploads[k]),
-      );
       const id = "P-" + (2420 + Math.floor(Math.random() * 600));
       const now = formatNow();
-      const images = {
-        main: isUrl(state.images["new:main"]) ? state.images["new:main"] : null,
-        photo2: isUrl(state.images["new:photo2"])
-          ? state.images["new:photo2"]
-          : null,
-        photo3: isUrl(state.images["new:photo3"])
-          ? state.images["new:photo3"]
-          : null,
-      };
       const np = {
         id,
         title: f.title.trim(),
@@ -769,7 +746,6 @@ const storage = getStorage(firebaseApp);
         due: null,
         overdue: false,
         created: now,
-        images,
         timeline: [
           {
             statusKey: "unassigned",
@@ -789,13 +765,6 @@ const storage = getStorage(firebaseApp);
         App.toast("등록에 실패했습니다. 다시 시도해주세요");
         return;
       }
-      ["main", "photo2", "photo3"].forEach((field) => {
-        const key = "new:" + field;
-        if (state.images[key]) {
-          state.images[id + ":" + field] = state.images[key];
-          delete state.images[key];
-        }
-      });
       state.form = {
         title: "",
         hull: "H2390",
